@@ -212,3 +212,35 @@ end
         end
     end
 end
+
+@testset "Integer types other than Int" begin
+    # snf used to fail for any integer type whose one() is not an Int, because one
+    # call site passed the literal 1 as the row multiplier
+    X = BigInt[3 2 -4 0 -2 6 -5 -3 6 9;
+              -7 5 -7 7 -9 8 9 4 1 5;
+               5 -3 -6 -1 0 1 4 3 -4 9;
+              -6 9 8 2 8 8 -8 4 -3 5;
+              -8 8 9 4 6 -4 5 1 -1 5;
+               1 -2 4 -6 6 -8 1 2 5 2;
+              -5 -6 -5 2 -9 7 -7 -6 3 2;
+               2 0 -9 0 8 1 7 -1 -9 -3;
+              -2 -1 9 -3 -8 -4 -8 4 -5 0;
+              -5 -5 -1 9 -4 -8 -1 -9 1 0]
+    P, D, Q = snf(X)
+    @test D == P * X * Q
+    @test isdiag(D)
+    @inferred snf(X)
+    d = diag(D)
+    for i in eachindex(d)
+        @test d[i] >= 0
+        for j in i:length(d)
+            @test mod(d[j], d[i]) == 0
+        end
+    end
+    @test elementary_divisors(X) == d
+
+    # Int128 takes the same path
+    Y = Int128.(X[1:3, 1:3])
+    P, D, Q = snf(Y)
+    @test D == P * Y * Q
+end
