@@ -194,7 +194,7 @@ function snf!(A::AbstractMatrix{E}) where {E<:Integer}
                     #Add row of non-dividing index to pivot row
 
                     non_div = findnext(mod.(As, As[1, 1]) .!= zero(E), CartesianIndex(1, 1))
-                    (S_, As, T_) = addRow(As, 1, non_div[1], 1)
+                    (S_, As, T_) = addRow(As, 1, non_div[1], one(E))
                     Ss = S_ * Ss
                     Ts = Ts * T_
                 end
